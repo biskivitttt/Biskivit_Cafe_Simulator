@@ -12,14 +12,12 @@ var camera_pivot: Node3D
 var message_label: Label
 var money_label: Label
 var order_label: Label
-var hint_label: Label
 var camera_pitch := 0.0
 
 func _ready() -> void:
 	position.y = 0.9
 	_ensure_input_actions()
 
-	# First-person camera: camera is at eye height; no visible player body.
 	var collision := CollisionShape3D.new()
 	collision.name = "PlayerCollision"
 	var shape := CapsuleShape3D.new()
@@ -31,13 +29,11 @@ func _ready() -> void:
 
 	camera_pivot = Node3D.new()
 	camera_pivot.name = "CameraPivot"
-	camera_pivot.position = Vector3(0, 1.62, 0)
+	camera_pivot.position = Vector3(0, 0.88, 0)
 	add_child(camera_pivot)
 
 	var camera := Camera3D.new()
 	camera.name = "FirstPersonCamera"
-	camera.position = Vector3.ZERO
-	camera.rotation = Vector3.ZERO
 	camera.fov = 82.0
 	camera.current = true
 	camera_pivot.add_child(camera)
@@ -72,7 +68,6 @@ func _ensure_input_actions() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
 		var screen_width := get_viewport().get_visible_rect().size.x
-		# The right side of the screen is reserved for looking around.
 		if event.position.x > screen_width * 0.38:
 			_apply_look(event.relative)
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -123,11 +118,11 @@ func _build_hud() -> void:
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.58))
 	hud.add_child(message_label)
 
-	hint_label = Label.new()
-	hint_label.text = "SOL: HAREKET  •  SAĞ: ETRAFINA BAK  •  ETKİLEŞ: İŞLEM"
-	hint_label.position = Vector2(18, 18)
-	hint_label.add_theme_font_size_override("font_size", 15)
-	hud.add_child(hint_label)
+	var hint := Label.new()
+	hint.text = "SOL: HAREKET  •  SAĞ: ETRAFINA BAK  •  ETKİLEŞ: İŞLEM"
+	hint.position = Vector2(18, 18)
+	hint.add_theme_font_size_override("font_size", 15)
+	hud.add_child(hint)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
