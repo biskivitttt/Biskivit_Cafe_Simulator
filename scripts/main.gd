@@ -75,6 +75,7 @@ func _build_cafe() -> void:
 	_add_static_box(cafe, "CounterCollision", Vector3(0, 0.7, -2.7), Vector3(5.5, 1.3, 1.1))
 	_box(cafe, "CounterTop", Vector3(0, 1.4, -2.7), Vector3(5.7, 0.15, 1.25), Color(0.18, 0.12, 0.09))
 	_build_coffee_station(cafe)
+	_build_customers(cafe)
 	for x in [-3.8, 3.8]:
 		_box(cafe, "Window", Vector3(x, 2, 4.9), Vector3(2.6, 2.1, 0.12), Color(0.30, 0.63, 0.78))
 	for x in [-3.5, 0, 3.5]:
@@ -107,6 +108,50 @@ func _build_coffee_station(parent: Node3D) -> void:
 	warm_light.light_energy = 0.45
 	warm_light.omni_range = 3.5
 	station.add_child(warm_light)
+
+
+func _build_customers(parent: Node3D) -> void:
+	_make_customer(parent, "Customer_A", Vector3(-3.2, 0.12, -0.65), Color(0.18, 0.38, 0.72))
+	_make_customer(parent, "Customer_B", Vector3(0.0, 0.12, -0.15), Color(0.72, 0.30, 0.16))
+	_make_customer(parent, "Customer_C", Vector3(3.2, 0.12, -0.65), Color(0.20, 0.52, 0.34))
+
+func _make_customer(parent: Node3D, customer_name: String, pos: Vector3, shirt_color: Color) -> void:
+	var customer := Node3D.new()
+	customer.name = customer_name
+	customer.position = pos
+	customer.add_to_group("waiting_customers")
+	customer.set_meta("served", false)
+	parent.add_child(customer)
+
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.30
+	body_mesh.height = 1.25
+	body.mesh = body_mesh
+	body.position.y = 0.78
+	body.material_override = _mat(shirt_color)
+	customer.add_child(body)
+
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.23
+	head_mesh.height = 0.46
+	head.mesh = head_mesh
+	head.position.y = 1.55
+	head.material_override = _mat(Color(0.78, 0.59, 0.43))
+	customer.add_child(head)
+
+	var order_bubble := Label3D.new()
+	order_bubble.name = "OrderBubble"
+	order_bubble.text = "SİPARİŞ BEKLİYOR"
+	order_bubble.position = Vector3(0, 2.15, 0)
+	order_bubble.font_size =  thirty_two()
+	order_bubble.pixel_size = 0.004
+	order_bubble.modulate = Color(1.0, 0.88, 0.55)
+	customer.add_child(order_bubble)
+
+func thirty_two() -> int:
+	return 32
 
 func _build_street() -> void:
 	var street := Node3D.new()
