@@ -5,6 +5,12 @@ const GRAVITY := 18.0
 var camera_pivot: Node3D
 
 func _ready() -> void:
+	if not InputMap.has_action("interact"):
+		InputMap.add_action("interact")
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_E
+		InputMap.action_add_event("interact", key)
+
 	var body := MeshInstance3D.new()
 	body.name = "PlayerBody"
 	var capsule := CapsuleMesh.new()
@@ -38,6 +44,17 @@ func _ready() -> void:
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0, 1.6, 0)
 	add_child(camera_pivot)
+
+	var hud := CanvasLayer.new()
+	add_child(hud)
+	var message := Label.new()
+	message.name = "InteractionMessage"
+	message.text = ""
+	message.position = Vector2(0, 90)
+	message.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	message.add_theme_font_size_override("font_size", 22)
+	message.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
+	hud.add_child(message)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 2.4, 6.5)
 	camera.rotation_degrees = Vector3(-14, 0, 0)
@@ -62,3 +79,12 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
 
 	move_and_slide()
+	if Input.is_action_just_pressed("interact"):
+		var counter_position := Vector3(0, 0.7, -2.7)
+		var hud_message := get_node_or_null("CanvasLayer/InteractionMessage")
+		if global_position.distance_to(counter_position) < 3.5:
+			if hud_message:
+				hud_message.text = "KAFE TEZGAHI  •  Sipariş sistemi sıradaki güncellemede!"
+		else:
+			if hud_message:
+				hud_message.text = "Tezgâha yaklaşarak etkileşebilirsin."
