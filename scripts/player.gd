@@ -158,7 +158,7 @@ func _physics_process(delta: float) -> void:
 	if is_preparing:
 		message_label.text = "Kahve hazırlanıyor..."
 	elif coffee_ready:
-		message_label.text = "Kahven hazır! Tezgâha dönüp ETKİLEŞ'e bas."
+		message_label.text = "Kahven hazır! Bekleyen müşteriye yaklaş ve ETKİLEŞ'e bas."
 	else:
 		var machine := get_tree().get_first_node_in_group("coffee_machine")
 		var customer := _nearest_waiting_customer()
