@@ -74,6 +74,7 @@ func _build_cafe() -> void:
 	_box(cafe, "Counter", Vector3(0, 0.7, -2.7), Vector3(5.5, 1.3, 1.1), Color(0.28, 0.16, 0.10))
 	_add_static_box(cafe, "CounterCollision", Vector3(0, 0.7, -2.7), Vector3(5.5, 1.3, 1.1))
 	_box(cafe, "CounterTop", Vector3(0, 1.4, -2.7), Vector3(5.7, 0.15, 1.25), Color(0.18, 0.12, 0.09))
+	_build_coffee_station(cafe)
 	for x in [-3.8, 3.8]:
 		_box(cafe, "Window", Vector3(x, 2, 4.9), Vector3(2.6, 2.1, 0.12), Color(0.30, 0.63, 0.78))
 	for x in [-3.5, 0, 3.5]:
@@ -84,6 +85,28 @@ func _build_cafe() -> void:
 				_box(cafe, "ChairSeat", Vector3(x + side * 1.15, 0.55, z), Vector3(0.75, 0.15, 0.75), Color(0.42, 0.16, 0.12))
 				_box(cafe, "ChairBack", Vector3(x + side * 1.15, 1.05, z - 0.3), Vector3(0.75, 0.9, 0.14), Color(0.42, 0.16, 0.12))
 	_box(cafe, "CafeSign", Vector3(0, 3.45, 5.75), Vector3(4.5, 0.8, 0.18), Color(0.13, 0.12, 0.11))
+
+
+func _build_coffee_station(parent: Node3D) -> void:
+	var station := Node3D.new()
+	station.name = "EspressoMachine"
+	station.position = Vector3(-1.45, 1.48, -2.7)
+	station.add_to_group("coffee_machine")
+	parent.add_child(station)
+	_box(station, "MachineBase", Vector3(0, 0.34, 0), Vector3(1.25, 0.68, 0.72), Color(0.12, 0.14, 0.16))
+	_box(station, "MachineTop", Vector3(0, 0.73, 0), Vector3(1.12, 0.12, 0.66), Color(0.68, 0.70, 0.72))
+	_box(station, "MachineFront", Vector3(0, 0.42, 0.37), Vector3(0.82, 0.36, 0.06), Color(0.22, 0.25, 0.27))
+	_box(station, "MachineDisplay", Vector3(0, 0.65, 0.414), Vector3(0.34, 0.13, 0.025), Color(0.18, 0.62, 0.48))
+	for x in [-0.38, 0.38]:
+		_cylinder(station, "MachineKnob", Vector3(x, 0.42, 0.43), 0.075, 0.06, Color(0.82, 0.66, 0.38))
+	_box(station, "DripTray", Vector3(0, 0.12, 0.48), Vector3(0.7, 0.06, 0.34), Color(0.42, 0.44, 0.46))
+	_box(station, "Cup", Vector3(0.55, 0.18, 0.1), Vector3(0.22, 0.28, 0.22), Color(0.92, 0.90, 0.82))
+	var warm_light := OmniLight3D.new()
+	warm_light.position = Vector3(0, 1.2, 0.2)
+	warm_light.light_color = Color(1.0, 0.72, 0.42)
+	warm_light.light_energy = 0.45
+	warm_light.omni_range = 3.5
+	station.add_child(warm_light)
 
 func _build_street() -> void:
 	var street := Node3D.new()
