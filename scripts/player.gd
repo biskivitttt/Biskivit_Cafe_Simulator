@@ -161,12 +161,13 @@ func _physics_process(delta: float) -> void:
 		message_label.text = "Kahven hazır! Tezgâha dönüp ETKİLEŞ'e bas."
 	else:
 		var machine := get_tree().get_first_node_in_group("coffee_machine")
+		var customer := _nearest_waiting_customer()
 		if machine and _can_reach(machine.global_position, 3.0):
 			message_label.text = "KAHVE MAKİNESİ • ETKİLEŞ ile kahveni hazırla."
-		elif _can_reach(Vector3(0, 1.0, -2.7), 4.0):
-			message_label.text = "Tezgâha yaklaş ve kahve makinesini kullan."
+		elif customer and _can_reach(customer.global_position, 3.2):
+			message_label.text = "MÜŞTERİ HAZIR • Kahveyi teslim etmek için ETKİLEŞ'e bas."
 		else:
-			message_label.text = "Kafeyi keşfet."
+			message_label.text = "Kafeyi keşfet ve müşterilere servis yap."
 
 	if Input.is_action_just_pressed("interact"):
 		_interact()
@@ -181,6 +182,18 @@ func _can_reach(target: Vector3, max_distance: float) -> bool:
 	var forward := -global_transform.basis.z
 	return forward.dot(flat_target.normalized()) > 0.15
 
+func _nearest_waiting_customer() -> Node3D:
+	var nearest: Node3D = null
+	var nearest_distance := INF
+	for node in get_tree().get_nodes_in_group("waiting_customers"):
+		if not is_instance_valid(node) or bool(node.get_meta("served", false)):
+			continue
+		var distance := global_position.distance_to(node.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = node as Node3D
+	return nearest
+
 func _interact() -> void:
 	if is_preparing:
 		return
@@ -190,14 +203,16 @@ func _interact() -> void:
 		_prepare_coffee()
 		return
 
-	if coffee_ready and _can_reach(Vector3(0, 1.0, -2.7), 4.0):
-		_deliver_order()
-		return
+	if coffee_ready:
+		var customer := _nearest_waiting_customer()
+		if customer and _can_reach(customer.global_position, 3.2):
+			_deliver_order(customer)
+			return
 
 	if not coffee_ready:
 		message_label.text = "Önce kahve makinesine yaklaş ve ona bak."
 	else:
-		message_label.text = "Kahveyi teslim etmek için tezgâha yaklaş."
+		message_label.text = "Sipariş bekleyen müşteriye yaklaş ve ona bak."
 
 func _prepare_coffee() -> void:
 	is_preparing = true
@@ -207,12 +222,22 @@ func _prepare_coffee() -> void:
 	is_preparing = false
 	message_label.text = "Kahven hazır! Tezgâha dönüp ETKİLEŞ'e bas."
 
-func _deliver_order() -> void:
+func _deliver_order(customer: Node3D) -> void:
 	coffee_ready = false
+	customer.set_meta("served", true)
 	served_orders += 1
 	money += 25
 	_update_hud()
-	message_label.text = "Sipariş teslim edildi! +25 TL"
+	message_label.text = "Müşteriye sipariş teslim edildi! +25 TL"
+
+	var bubble := customer.get_node_or_null("OrderBubble") as Label3D
+	if bubble:
+		bubble.text = "TEŞEKKÜRLER!"
+	await get_tree().create_timer(4.0).timeout
+	if is_instance_valid(customer):
+		customer.set_meta("served", false)
+		if bubble and is_instance_valid(bubble):
+			bubble.text = "YENİ SİPARİŞ"
 
 func _update_hud() -> void:
 	if money_label:
