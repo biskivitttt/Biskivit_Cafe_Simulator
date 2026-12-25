@@ -8,6 +8,8 @@ const ORDERS := ["Latte", "Cappuccino", "Americano", "Sıcak çikolata"]
 
 var money := 120
 var served_orders := 0
+var coffee_ready := false
+var is_preparing := false
 var camera_pivot: Node3D
 var message_label: Label
 var money_label: Label
@@ -89,7 +91,7 @@ func _build_hud() -> void:
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 82)
-	panel.custom_minimum_size = Vector2(290, 132)
+	panel.custom_minimum_size = Vector2(300, 145)
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	hud.add_child(panel)
 
@@ -119,7 +121,7 @@ func _build_hud() -> void:
 	hud.add_child(message_label)
 
 	var hint := Label.new()
-	hint.text = "SOL: HAREKET  •  SAĞ: ETRAFINA BAK  •  ETKİLEŞ: İŞLEM"
+	hint.text = "SOL: HAREKET  •  SAĞ: BAKIŞ  •  ETKİLEŞ: İŞLEM"
 	hint.position = Vector2(18, 18)
 	hint.add_theme_font_size_override("font_size", 15)
 	hud.add_child(hint)
@@ -144,7 +146,6 @@ func _physics_process(delta: float) -> void:
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-
 	if direction.length() > 0.01:
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
@@ -154,27 +155,67 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	if global_position.distance_to(Vector3(0, 0.7, -2.7)) < 3.8:
-		message_label.text = "TEZGÂH • Etkileş tuşuyla siparişi hazırla"
+	if is_preparing:
+		message_label.text = "Kahve hazırlanıyor..."
+	elif coffee_ready:
+		message_label.text = "Kahven hazır! Tezgâha dönüp ETKİLEŞ'e bas."
 	else:
-		message_label.text = ""
+		var machine := get_tree().get_first_node_in_group("coffee_machine")
+		if machine and _can_reach(machine.global_position, 3.0):
+			message_label.text = "KAHVE MAKİNESİ • ETKİLEŞ ile kahveni hazırla."
+		elif _can_reach(Vector3(0, 1.0, -2.7), 4.0):
+			message_label.text = "Tezgâha yaklaş ve kahve makinesini kullan."
+		else:
+			message_label.text = "Kafeyi keşfet."
 
 	if Input.is_action_just_pressed("interact"):
-		_try_serve_order()
+		_interact()
 
-func _try_serve_order() -> void:
-	var counter_position := Vector3(0, 0.7, -2.7)
-	if global_position.distance_to(counter_position) < 3.8:
-		var reward := 25
-		money += reward
-		served_orders += 1
-		_update_hud()
-		message_label.text = "Sipariş teslim edildi! +%d TL" % reward
+func _can_reach(target: Vector3, max_distance: float) -> bool:
+	var to_target := target - global_position
+	var flat_target := Vector3(to_target.x, 0, to_target.z)
+	if flat_target.length() > max_distance:
+		return false
+	if flat_target.length() < 0.01:
+		return true
+	var forward := -global_transform.basis.z
+	return forward.dot(flat_target.normalized()) > 0.15
+
+func _interact() -> void:
+	if is_preparing:
+		return
+
+	var machine := get_tree().get_first_node_in_group("coffee_machine")
+	if not coffee_ready and machine and _can_reach(machine.global_position, 3.0):
+		_prepare_coffee()
+		return
+
+	if coffee_ready and _can_reach(Vector3(0, 1.0, -2.7), 4.0):
+		_deliver_order()
+		return
+
+	if not coffee_ready:
+		message_label.text = "Önce kahve makinesine yaklaş ve ona bak."
 	else:
-		message_label.text = "Sipariş hazırlamak için tezgâha yaklaş."
+		message_label.text = "Kahveyi teslim etmek için tezgâha yaklaş."
+
+func _prepare_coffee() -> void:
+	is_preparing = true
+	message_label.text = "Kahve hazırlanıyor..."
+	await get_tree().create_timer(1.8).timeout
+	coffee_ready = true
+	is_preparing = false
+	message_label.text = "Kahven hazır! Tezgâha dönüp ETKİLEŞ'e bas."
+
+func _deliver_order() -> void:
+	coffee_ready = false
+	served_orders += 1
+	money += 25
+	_update_hud()
+	message_label.text = "Sipariş teslim edildi! +25 TL"
 
 func _update_hud() -> void:
 	if money_label:
 		money_label.text = "Kasa: %d TL" % money
 	if order_label:
-		order_label.text = "Sıradaki sipariş: %s  •  Teslim: %d" % [ORDERS[served_orders % ORDERS.size()], served_orders]
+		order_label.text = "Sipariş: %s  •  Teslim: %d" % [ORDERS[served_orders % ORDERS.size()], served_orders]
