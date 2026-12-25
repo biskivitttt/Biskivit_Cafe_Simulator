@@ -145,13 +145,11 @@ func _make_customer(parent: Node3D, customer_name: String, pos: Vector3, shirt_c
 	order_bubble.name = "OrderBubble"
 	order_bubble.text = "SİPARİŞ BEKLİYOR"
 	order_bubble.position = Vector3(0, 2.15, 0)
-	order_bubble.font_size =  thirty_two()
+	order_bubble.font_size = 32
 	order_bubble.pixel_size = 0.004
 	order_bubble.modulate = Color(1.0, 0.88, 0.55)
 	customer.add_child(order_bubble)
 
-func thirty_two() -> int:
-	return 32
 
 func _build_street() -> void:
 	var street := Node3D.new()
