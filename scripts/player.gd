@@ -17,7 +17,7 @@ var order_label: Label
 var camera_pitch := 0.0
 
 func _ready() -> void:
-	position.y = 0.9
+	position.y = 0.12
 	_ensure_input_actions()
 
 	var collision := CollisionShape3D.new()
@@ -31,7 +31,7 @@ func _ready() -> void:
 
 	camera_pivot = Node3D.new()
 	camera_pivot.name = "CameraPivot"
-	camera_pivot.position = Vector3(0, 0.88, 0)
+	camera_pivot.position = Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 
 	var camera := Camera3D.new()
