@@ -9,6 +9,7 @@ func _ready() -> void:
 	_build_street()
 	_build_props()
 	_build_player()
+	_build_mobile_controls()
 
 func _mat(color: Color, roughness: float = 0.8) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -61,12 +62,17 @@ func _build_cafe() -> void:
 	cafe.name = "Cafe"
 	add_child(cafe)
 	_box(cafe, "CafeFloor", Vector3(0, 0, 0), Vector3(12, 0.25, 10), Color(0.55, 0.39, 0.26))
+	_add_static_box(cafe, "CafeFloorCollision", Vector3(0, 0, 0), Vector3(12, 0.25, 10))
 	_box(cafe, "BackWall", Vector3(0, 2, -5), Vector3(12, 4, 0.25), Color(0.88, 0.82, 0.70))
+	_add_static_box(cafe, "BackWallCollision", Vector3(0, 2, -5), Vector3(12, 4, 0.25))
 	_box(cafe, "LeftWall", Vector3(-6, 2, 0), Vector3(0.25, 4, 10), Color(0.78, 0.68, 0.55))
+	_add_static_box(cafe, "LeftWallCollision", Vector3(-6, 2, 0), Vector3(0.25, 4, 10))
 	_box(cafe, "RightWall", Vector3(6, 2, 0), Vector3(0.25, 4, 10), Color(0.78, 0.68, 0.55))
+	_add_static_box(cafe, "RightWallCollision", Vector3(6, 2, 0), Vector3(0.25, 4, 10))
 	_box(cafe, "Roof", Vector3(0, 4.1, -1), Vector3(12, 0.25, 8), Color(0.22, 0.19, 0.17))
 	_box(cafe, "FrontAwning", Vector3(0, 3.25, 5.1), Vector3(12, 0.35, 1.2), Color(0.55, 0.12, 0.10))
 	_box(cafe, "Counter", Vector3(0, 0.7, -2.7), Vector3(5.5, 1.3, 1.1), Color(0.28, 0.16, 0.10))
+	_add_static_box(cafe, "CounterCollision", Vector3(0, 0.7, -2.7), Vector3(5.5, 1.3, 1.1))
 	_box(cafe, "CounterTop", Vector3(0, 1.4, -2.7), Vector3(5.7, 0.15, 1.25), Color(0.18, 0.12, 0.09))
 	for x in [-3.8, 3.8]:
 		_box(cafe, "Window", Vector3(x, 2, 4.9), Vector3(2.6, 2.1, 0.12), Color(0.30, 0.63, 0.78))
@@ -84,7 +90,9 @@ func _build_street() -> void:
 	street.name = "Street"
 	add_child(street)
 	_box(street, "Sidewalk", Vector3(0, -0.12, 9), Vector3(48, 0.3, 8), Color(0.57, 0.56, 0.52))
+	_add_static_box(street, "SidewalkCollision", Vector3(0, -0.12, 9), Vector3(48, 0.3, 8))
 	_box(street, "Road", Vector3(0, -0.2, 17), Vector3(48, 0.25, 9), Color(0.12, 0.13, 0.15))
+	_add_static_box(street, "RoadCollision", Vector3(0, -0.2, 17), Vector3(48, 0.25, 9))
 	for x in range(-20, 22, 6):
 		_box(street, "RoadMarking", Vector3(x, -0.06, 17), Vector3(3, 0.03, 0.16), Color(0.92, 0.88, 0.68))
 	for x in [-18, -10, 10, 18]:
@@ -134,3 +142,69 @@ func _build_player() -> void:
 	player.position = Vector3(0, 0.2, 7)
 	player.set_script(PLAYER_SCRIPT)
 	add_child(player)
+
+func _add_static_box(parent: Node3D, label: String, pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	shape_node.shape = shape
+	body.add_child(shape_node)
+	parent.add_child(body)
+
+func _build_mobile_controls() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "MobileControls"
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+
+	var info := Label.new()
+	info.text = "BİSKİVİTTT CAFE  •  WASD / E"
+	info.position = Vector2(18, 14)
+	info.add_theme_font_size_override("font_size", 20)
+	info.add_theme_color_override("font_color", Color(1, 1, 1))
+	root.add_child(info)
+
+	var hint := Label.new()
+	hint.text = "Kafeyi keşfet • Tezgâha yaklaş"
+	hint.position = Vector2(18, 42)
+	hint.add_theme_font_size_override("font_size", 15)
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	root.add_child(hint)
+
+	_add_touch_button(root, "▲", Vector2(105, -170), "move_forward")
+	_add_touch_button(root, "▼", Vector2(105, -70), "move_back")
+	_add_touch_button(root, "◀", Vector2(5, -70), "move_left")
+	_add_touch_button(root, "▶", Vector2(205, -70), "move_right")
+
+	var interact := Button.new()
+	interact.text = "ETKİLEŞ"
+	interact.position = Vector2(-165, -105)
+	interact.size = Vector2(145, 72)
+	interact.anchor_left = 1.0
+	interact.anchor_right = 1.0
+	interact.anchor_top = 1.0
+	interact.anchor_bottom = 1.0
+	interact.add_theme_font_size_override("font_size", 18)
+	interact.button_down.connect(func(): Input.action_press("interact"))
+	interact.button_up.connect(func(): Input.action_release("interact"))
+	root.add_child(interact)
+
+func _add_touch_button(root: Control, label: String, offset: Vector2, action: String) -> void:
+	var button := Button.new()
+	button.text = label
+	button.size = Vector2(88, 78)
+	button.position = offset
+	button.anchor_left = 0.0
+	button.anchor_right = 0.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.add_theme_font_size_override("font_size", 28)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	root.add_child(button)
